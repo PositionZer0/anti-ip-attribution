@@ -1,12 +1,15 @@
 # 针对部分网站显示IP归属地的分流规则
-# anti-ip-attribution rule-provider-direct.yaml v0.3.1 e11f23aa957cfe911ce0885c1e2fc31102247742
+# anti-ip-attribution rule-provider-direct.yaml v0.3.1 25514c93340f1f6c4635dd3f96003d9196775056
 # https://github.com/SunsetMkt/anti-ip-attribution
 # 适用于Clash的Rule Provider功能，详见https://lancellc.gitbook.io/clash/clash-config-file/rule-provider
 payload:
+- DOMAIN,mall.bilibili.com,DIRECT
+- DOMAIN,show.bilibili.com,DIRECT
+- DOMAIN,dataflow.biliapi.com,DIRECT
+- DOMAIN,apm-misaka.biliapi.net,DIRECT
 - DOMAIN-SUFFIX,bilivideo.com,DIRECT
-- DOMAIN-SUFFIX,akamaized.net,DIRECT
 - DOMAIN-SUFFIX,hdslb.com,DIRECT
-- DOMAIN-SUFFIX,szbdyd.com,DIRECT
+- DOMAIN-KEYWORD,mirrorakam,DIRECT
 - DOMAIN-SUFFIX,zijieapi.com,DIRECT
 - DOMAIN-SUFFIX,ecombdapi.com,DIRECT
 - DOMAIN,dotsocr.xiaohongshu.com,DIRECT

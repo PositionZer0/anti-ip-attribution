@@ -1,5 +1,5 @@
 # 针对部分网站显示IP归属地的分流规则
-# anti-ip-attribution parser.yaml v0.3.1 e11f23aa957cfe911ce0885c1e2fc31102247742
+# anti-ip-attribution parser.yaml v0.3.1 25514c93340f1f6c4635dd3f96003d9196775056
 # https://github.com/SunsetMkt/anti-ip-attribution
 # 适用于Clash for Windows的配置文件预处理功能，详见https://docs.cfw.lbyczf.com/contents/parser.html
 parsers:
@@ -29,14 +29,27 @@ parsers:
     - IP-CIDR,116.63.10.31/32,REJECT
     - IP-CIDR,112.64.218.119/32,REJECT
     - IP-CIDR,112.65.200.117/32,REJECT
+    - IP-CIDR,203.107.1.33/32,REJECT
+    - IP-CIDR,203.107.1.34/32,REJECT
+    - IP-CIDR,203.107.1.65/32,REJECT
+    - IP-CIDR,203.107.1.66/32,REJECT
+    - DOMAIN,stun.chat.bilibili.com,REJECT
+    - DOMAIN,stun6.chat.bilibili.com,REJECT
+    - DOMAIN,tracker.chat.bilibili.com,REJECT
+    - DOMAIN,ks-sh-tracker-02.biliapi.net,REJECT
+    - DOMAIN,cm.bilibili.com,REJECT
+    - DOMAIN-SUFFIX,szbdyd.com,REJECT
+    - DOMAIN-SUFFIX,mcdn.bilivideo.cn,REJECT
+    - DOMAIN,mall.bilibili.com,DIRECT
+    - DOMAIN,show.bilibili.com,DIRECT
+    - DOMAIN,dataflow.biliapi.com,DIRECT
+    - DOMAIN,apm-misaka.biliapi.net,DIRECT
+    - DOMAIN-SUFFIX,bilivideo.com,DIRECT
+    - DOMAIN-SUFFIX,hdslb.com,DIRECT
+    - DOMAIN-KEYWORD,mirrorakam,DIRECT
     - "DOMAIN-SUFFIX,biliapi.net,IP\u5F52\u5C5E\u5730"
     - "DOMAIN-SUFFIX,biliapi.com,IP\u5F52\u5C5E\u5730"
     - "DOMAIN-SUFFIX,bilibili.com,IP\u5F52\u5C5E\u5730"
-    - "IP-CIDR,203.107.1.0/24,IP\u5F52\u5C5E\u5730"
-    - DOMAIN-SUFFIX,bilivideo.com,DIRECT
-    - DOMAIN-SUFFIX,akamaized.net,DIRECT
-    - DOMAIN-SUFFIX,hdslb.com,DIRECT
-    - DOMAIN-SUFFIX,szbdyd.com,DIRECT
     - "DOMAIN-SUFFIX,weibo.cn,IP\u5F52\u5C5E\u5730"
     - "DOMAIN-SUFFIX,weibo.com,IP\u5F52\u5C5E\u5730"
     - "DOMAIN-SUFFIX,weibocdn.com,IP\u5F52\u5C5E\u5730"
