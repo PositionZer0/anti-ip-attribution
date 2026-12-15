@@ -16,7 +16,9 @@ config:
     rules: # 规则列表
         # ======= 哔哩哔哩 ======= #
         # 哔哩哔哩
-        # 阻止私有DNS
+        # 使用拆分规则集时，需确保 REJECT -> DIRECT -> PROXY 的顺序，以免前置例外被根后缀覆盖
+        # 移动端如遇 HTTPDNS（远端动态下发）或 QUIC/HTTP3 绕过，建议启用 Fake-IP（勿过滤以下域名）或在核心开启 sniffer（parse-pure-ip + QUIC）
+        # 阻止私有DNS / HTTPDNS（迫使退回系统 DNS）
         - DOMAIN,httpdns.bilivideo.com,REJECT # issues/51
         # KEY_EXT_P2P_HTTPDNS_BILI_IP
         - IP-CIDR,47.101.175.206/32,REJECT
@@ -38,24 +40,44 @@ config:
         - IP-CIDR,116.63.10.31/32,REJECT
         - IP-CIDR,112.64.218.119/32,REJECT
         - IP-CIDR,112.65.200.117/32,REJECT
-        - DOMAIN-SUFFIX,biliapi.net # 哔哩哔哩API域名
-        # - DOMAIN,api.bilibili.tv # 哔哩哔哩海外版？（使用性存疑）
-        - DOMAIN-SUFFIX,biliapi.com # 哔哩哔哩App的API域名
-        - DOMAIN-SUFFIX,bilibili.com # 哔哩哔哩全站域名，不包括内容CDN
-        - IP-CIDR,203.107.1.0/24 #不需要REJECT，会影响其他HTTPDNS，仅代理即可
+        # 阿里云 HTTPDNS（收窄自原 203.107.1.0/24；仅代理无法阻止后续纯 IP 直连绕过，改为精确 REJECT）
+        - IP-CIDR,203.107.1.33/32,REJECT
+        - IP-CIDR,203.107.1.34/32,REJECT
+        - IP-CIDR,203.107.1.65/32,REJECT
+        - IP-CIDR,203.107.1.66/32,REJECT
+        # 可选：DNSPod HTTPDNS，直接 REJECT 可能影响将其作为系统 DNS 的其他服务，按需启用
+        # - IP-CIDR,119.29.29.29/32,REJECT
+        # 阻止 P2P / STUN / PCDN 与广告（需置于 bilibili.com / biliapi.* 之前，避免被代理规则吸入）
+        - DOMAIN,stun.chat.bilibili.com,REJECT # P2P STUN
+        - DOMAIN,stun6.chat.bilibili.com,REJECT # P2P STUN
+        - DOMAIN,tracker.chat.bilibili.com,REJECT # P2P tracker
+        - DOMAIN,ks-sh-tracker-02.biliapi.net,REJECT # P2P tracker
+        - DOMAIN,cm.bilibili.com,REJECT # 商业广告
+        - DOMAIN-SUFFIX,szbdyd.com,REJECT # PCDN（如需放行可改为 DIRECT）
+        - DOMAIN-SUFFIX,mcdn.bilivideo.cn,REJECT # PCDN
+        # 与 IP 属地无关的业务、上报及 CDN 内容直连（需置于 bilibili.com / biliapi.* 之前）
+        - DOMAIN,mall.bilibili.com,DIRECT # 会员购（地址定位不依赖 IP）
+        - DOMAIN,show.bilibili.com,DIRECT # 会员购票务
+        - DOMAIN,dataflow.biliapi.com,DIRECT # Neuron 埋点上报（也可改为 REJECT）
+        - DOMAIN,apm-misaka.biliapi.net,DIRECT # APM 网络采样上报（也可改为 REJECT）
+        # - DOMAIN,data.bilibili.com,DIRECT # 统计上报（issue/53 反馈可能影响直播 CDN 分配，保守起见暂保留代理）
         # issue/49,CDN内容直连
-        - DOMAIN-SUFFIX,bilivideo.com,DIRECT # 直播
-        - DOMAIN-SUFFIX,akamaized.net,DIRECT # akamai视频CDN
+        - DOMAIN-SUFFIX,bilivideo.com,DIRECT # 视频及直播 CDN
         - DOMAIN-SUFFIX,hdslb.com,DIRECT # 静态内容
-        - DOMAIN-SUFFIX,szbdyd.com,DIRECT # PCDN(P2P)
+        # 收窄自原 DOMAIN-SUFFIX,akamaized.net,DIRECT，避免误伤其他海外 Akamai 服务
+        - DOMAIN-KEYWORD,mirrorakam,DIRECT # B站 Akamai 视频 CDN（upos-*-mirrorakam.akamaized.net）
+        # 核心业务及 API 代理（覆盖 grpc.biliapi.net / vega-dsa.biliapi.net / app.biliapi.* / api / app / passport / api.live / api.vc 等）
+        - DOMAIN-SUFFIX,biliapi.net # 哔哩哔哩核心 gRPC 及 API 域名
+        - DOMAIN-SUFFIX,biliapi.com # 哔哩哔哩 App 备援及 API 域名
+        - DOMAIN-SUFFIX,bilibili.com # 哔哩哔哩全站域名，不包括内容 CDN
+        # - DOMAIN,api.bilibili.tv # 哔哩哔哩海外版？（使用性存疑）
         # - DOMAIN,api.bilibili.com # 哔哩哔哩国内网页版API域名 # 网友提供哔哩哔哩IP定位接口
         # - DOMAIN,app.bilibili.com # 哔哩哔哩App的API域名
         # - DOMAIN,api.live.bilibili.com # 哔哩哔哩直播API域名
-        # - DOMAIN,api.vc.bilibili.com # 哔哩哔哩视频API域名，Copilot提供
+        # - DOMAIN,api.vc.bilibili.com # 哔哩哔哩私信/旧版动态（保留走代理以防泄露 IP 属地）
         # - DOMAIN,passport.bilibili.com # 哔哩哔哩账号登录API域名
         # - DOMAIN,live-trace.bilibili.com # 哔哩哔哩跟踪？API域名
         # - DOMAIN,message.bilibili.com # 哔哩哔哩消息API域名
-        # - DOMAIN,cm.bilibili.com # 哔哩哔哩统计API域名
         # - DOMAIN-SUFFIX,im9.com
         # - DOMAIN-SUFFIX,acg.tv
         # - DOMAIN-SUFFIX,biligame.com
